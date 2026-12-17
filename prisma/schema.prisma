@@ -1,0 +1,71 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Job {
+  id           String        @id @default(cuid())
+  title        String
+  description  String
+  skills       String
+  status       String        @default("DRAFT")
+  createdAt    DateTime      @default(now())
+  applications Application[]
+}
+
+model Candidate {
+  id           String        @id @default(cuid())
+  name         String
+  email        String        @unique
+  phone        String        @unique
+  callConsent  Boolean       @default(false)
+  createdAt    DateTime      @default(now())
+  applications Application[]
+}
+
+model Application {
+  id             String    @id @default(cuid())
+  jobId          String
+  candidateId    String
+  resumeText     String
+  resumeFileName String?
+  resumeFile     String?
+  skills         String?
+  experience     String?
+  education      String?
+  contactCheck   String?
+  score          Int?
+  strengths      String?
+  missing        String?
+  recommendation String?
+  status         String    @default("APPLIED")
+  interviewAt    DateTime?
+  createdAt      DateTime  @default(now())
+  job            Job       @relation(fields: [jobId], references: [id])
+  candidate      Candidate @relation(fields: [candidateId], references: [id])
+  calls          Call[]
+
+  @@unique([jobId, candidateId])
+}
+
+model Call {
+  id            String      @id @default(cuid())
+  applicationId String
+  status        String      @default("PENDING")
+  questions     String?
+  transcript    String?
+  summary       String?
+  outcome       String?
+  createdAt     DateTime    @default(now())
+  application   Application @relation(fields: [applicationId], references: [id])
+}
+
+model ActivityLog {
+  id        String   @id @default(cuid())
+  action    String
+  createdAt DateTime @default(now())
+}
