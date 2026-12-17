@@ -1,6 +1,6 @@
 "use client";
-import Link from "next/link";
 import { useEffect, useState } from "react";
+import VoiceScreen from "./VoiceScreen";
 
 type Call = {
   id: string;
@@ -64,13 +64,13 @@ export default function Applications() {
 
   return (
     <main className="mx-auto max-w-4xl p-6">
-      <Link href="/hr" className="text-sm underline">← Dashboard</Link>
-      <h1 className="mb-1 mt-2 text-2xl font-bold">Applications</h1>
+      <h1 className="mb-1 text-2xl font-bold">Applications</h1>
       <p className="mb-4 text-sm text-gray-500">
         Live telephony (Twilio + ElevenLabs) is not connected yet. The call module prepares AI screening
-        questions, saves the call transcript and generates an AI summary and outcome.
+        questions, can run a browser voice screening demo, saves the transcript and generates an AI summary
+        and outcome.
       </p>
-      <div className="mb-4 flex items-center gap-3">
+      <div className="mb-4 flex flex-wrap items-center gap-3">
         <select value={filter} onChange={(e) => setFilter(e.target.value)} className="rounded border p-1 text-sm text-black">
           <option value="ALL">All statuses</option>
           <option value="APPLIED">Applied</option>
@@ -104,7 +104,7 @@ export default function Applications() {
 
           {a.score === null ? (
             <button onClick={() => act(`/api/hr/applications/${a.id}/score`, "POST")}
-              className="mt-3 rounded bg-black px-3 py-1 text-sm text-white">Run AI score</button>
+              className="mt-3 rounded bg-blue-600 px-3 py-1 text-sm text-white">Run AI score</button>
           ) : (
             <div className="mt-3 text-sm">
               <p className="text-lg font-bold">Score: {a.score}/100</p>
@@ -138,12 +138,16 @@ export default function Applications() {
                   <pre className="whitespace-pre-wrap">{c.questions}</pre>
                   {c.status === "PENDING" ? (
                     <>
-                      <textarea rows={4} placeholder="Paste the call transcript here after the call"
+                      <VoiceScreen
+                        questions={c.questions ?? ""}
+                        onDone={(t) => setTranscripts((prev) => ({ ...prev, [c.id]: t }))}
+                      />
+                      <textarea rows={6} placeholder="Paste or review the call transcript here"
                         className="mt-2 w-full rounded border p-2"
                         value={transcripts[c.id] ?? ""}
                         onChange={(e) => setTranscripts({ ...transcripts, [c.id]: e.target.value })} />
                       <button onClick={() => act(`/api/hr/calls/${c.id}`, "PATCH", { transcript: transcripts[c.id] })}
-                        className="mt-1 rounded bg-black px-3 py-1 text-white">Save and summarize</button>
+                        className="mt-1 rounded bg-blue-600 px-3 py-1 text-white">Save and summarize</button>
                     </>
                   ) : (
                     <p className="mt-2"><b>Summary:</b> {c.summary}</p>
@@ -151,7 +155,7 @@ export default function Applications() {
                 </div>
               ))}
 
-              <div className="mt-3 flex items-center gap-2">
+              <div className="mt-3 flex flex-wrap items-center gap-2">
                 <input type="datetime-local" className="rounded border p-1"
                   value={dates[a.id] ?? ""}
                   onChange={(e) => setDates({ ...dates, [a.id]: e.target.value })} />

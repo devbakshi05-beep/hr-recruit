@@ -54,6 +54,9 @@ export default async function Reports() {
     <main className="mx-auto max-w-4xl p-6">
       <Link href="/hr" className="text-sm underline">← Dashboard</Link>
       <h1 className="mb-6 mt-2 text-2xl font-bold">Recruitment Reports</h1>
+      <a href="/api/hr/export" className="mb-6 inline-block rounded border px-3 py-1 text-sm">
+       Download applications (CSV)
+      </a>    
 
       <h2 className="mb-2 font-semibold">Hiring funnel</h2>
       <div className="mb-8 space-y-2">
